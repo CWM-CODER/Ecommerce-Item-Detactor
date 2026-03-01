@@ -1,0 +1,34 @@
+/* GLOBAL RESET */
+* { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+body { margin: 0; background: #f4f4f9; color: #333; }
+a { text-decoration: none; color: inherit; }
+
+/* NAVBAR */
+nav { background: #4f46e5; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
+.nav-links a { margin-left: 20px; opacity: 0.8; }
+.nav-links a.active, .nav-links a:hover { opacity: 1; font-weight: bold; }
+.special-link { background: rgba(255,255,255,0.2); padding: 5px 10px; border-radius: 5px; }
+
+/* LAYOUT UTILS */
+.container { max-width: 1000px; margin: 2rem auto; padding: 0 1rem; }
+.narrow { max-width: 600px; }
+.flex-center { display: flex; justify-content: center; align-items: center; height: 100vh; }
+.split-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+.hidden { display: none; }
+
+/* CARDS */
+.card { background: white; padding: 1.5rem; border-radius: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+.product-card { text-align: center; }
+.img-placeholder { font-size: 3rem; margin-bottom: 1rem; }
+
+/* FORMS & BUTTONS */
+input, select { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+.btn { background: #4f46e5; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; width: 100%; }
+.btn:hover { background: #4338ca; }
+.btn-large { font-size: 1.2rem; padding: 15px 30px; width: auto; }
+
+/* SEARCH SPECIFIC */
+#imagePreview, #resultImage { max-width: 100%; height: 200px; object-fit: contain; display: block; margin: 10px auto; }
+.result-box { margin-top: 2rem; border: 2px solid #4f46e5; }
+.flex-row { display: flex; gap: 2rem; align-items: center; }

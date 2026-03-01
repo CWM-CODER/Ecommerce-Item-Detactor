@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Home - AI Shop</title>
+    <link rel="stylesheet" href="style.css">
+    <script>
+    // SECURITY CHECK: Kick user back to login if they aren't authenticated
+    if(localStorage.getItem("isLoggedIn") !== "true") {
+        window.location.href = "login.html";
+    }
+</script>
+</head>
+<body>
+    <nav>
+        <div class="logo">AI Shop</div>
+        <div class="nav-links">
+            <a href="home.html" class="active">Home</a>
+            <a href="search.html" class="special-link">🔍 AI Visual Search</a>
+            <a href="checkout.html">Cart (<span id="cart-count">0</span>)</a>
+            <a href="login.html">Logout</a>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <h1>Summer Collection 2026</h1>
+        <p>Find your style with our new AI-powered tools.</p>
+        <a href="search.html" class="btn btn-large">Try AI Search Now</a>
+    </header>
+
+    <section class="container" style="text-align: center; margin-top: 30px; padding: 30px; background: #f8f9fa; border-radius: 8px; box-shadow: 0 4px 8px rgba(0,0,0,0.1);">
+        <h2>Know what you want?</h2>
+        <p>Enter the Product ID from our AI Search to buy it instantly.</p>
+        <input type="text" id="productIdInput" placeholder="Enter Product ID (e.g. 1163)" style="padding: 10px; width: 250px; font-size: 16px;">
+        <button class="btn" onclick="searchProduct()" style="padding: 10px 20px; background: #28a745; font-size: 16px;">Find Item</button>
+
+        <div id="productResultCard" style="display: none; margin-top: 20px; padding: 20px; border: 1px solid #ddd; background: white; display: inline-block; text-align: left; border-radius: 10px;">
+            <img id="buyImage" src="" style="max-width: 200px; border-radius: 8px;">
+            <h4 id="buyName" style="margin: 10px 0; font-size: 1.2em;"></h4>
+            <p id="buyCategory" style="color: gray; margin: 0;"></p>
+            <p id="buyPrice" style="color: green; font-weight: bold; font-size: 1.4em; margin: 10px 0;"></p>
+            <button onclick="addSearchedToCart()" style="padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; width: 100%; border-radius: 5px; font-weight: bold;">🛒 Add to Cart</button>
+            <button onclick="alert('Proceeding to Checkout!')" style="padding: 10px 20px; background: #ffc107; color: black; border: none; cursor: pointer; width: 100%; margin-top: 10px; border-radius: 5px; font-weight: bold;">⚡ Buy Now</button>
+        </div>
+    </section>
+    <section class="container">
+        <h2>Trending Now</h2>
+        <div class="grid">
+            <div class="card product-card">
+                <div class="img-placeholder">👟</div>
+                <h3>Nike Air Zoom</h3>
+                <p>$120.00</p>
+                <button class="btn" onclick="addToCart('Nike Air Zoom', 120)">Add to Cart</button>
+            </div>
+            <div class="card product-card">
+                <div class="img-placeholder">👕</div>
+                <h3>Classic Polo</h3>
+                <p>$45.00</p>
+                <button class="btn" onclick="addToCart('Classic Polo', 45)">Add to Cart</button>
+            </div>
+            <div class="card product-card">
+                <div class="img-placeholder">👜</div>
+                <h3>Leather Bag</h3>
+                <p>$89.00</p>
+                <button class="btn" onclick="addToCart('Leather Bag', 89)">Add to Cart</button>
+            </div>
+        </div>
+    </section>
+
+    <script src="script.js"></script>
+    
+    <script>
+        function searchProduct() {
+            const pid = document.getElementById('productIdInput').value;
+            if (!pid) return alert("Please enter an ID!");
+
+            document.getElementById('productResultCard').style.display = 'none';
+
+            fetch(`http://127.0.0.1:5000/api/product/${pid}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "error") {
+                        alert("Product not found! Check the ID.");
+                    } else {
+                        document.getElementById('productResultCard').style.display = 'inline-block';
+                        document.getElementById('buyImage').src = `http://127.0.0.1:5000/images/${data.id}.jpg`;
+                        document.getElementById('buyName').innerText = data.name;
+                        document.getElementById('buyCategory').innerText = "Category: " + data.category;
+                        document.getElementById('buyPrice').innerText = data.price;
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        function addSearchedToCart() {
+            const name = document.getElementById('buyName').innerText;
+            alert(name + " has been added to your cart!");
+        }
+    </script>
+</body>
+</html>

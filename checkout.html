@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout - AI Shop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <div class="logo">AI Shop</div>
+        <div class="nav-links">
+            <a href="home.html">Home</a>
+            <a href="checkout.html" class="active">Cart (<span id="cart-count">0</span>)</a>
+        </div>
+    </nav>
+
+    <div class="container narrow">
+        <h1>Your Shopping Cart</h1>
+        
+        <div id="cart-items" class="card">
+            <p>Your cart is empty.</p>
+        </div>
+
+        <div class="card total-section">
+            <h3>Total: $<span id="total-price">0.00</span></h3>
+            <button class="btn" onclick="alert('Payment Successful! Project Demo Complete.')">Pay Now</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        // Load cart items on page load
+        loadCart(); 
+    </script>
+</body>
+</html>

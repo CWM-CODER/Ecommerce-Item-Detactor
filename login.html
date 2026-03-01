@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - AI Shop</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .auth-container { background: white; padding: 40px; border-radius: 10px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); width: 350px; text-align: center; }
+        .auth-container h2 { margin-bottom: 20px; color: #333; }
+        input { width: 90%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+        .btn { width: 100%; padding: 12px; background: #007bff; color: white; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .btn:hover { background: #0056b3; }
+        .toggle-text { margin-top: 15px; font-size: 14px; color: #666; cursor: pointer; }
+        .toggle-text:hover { color: #007bff; text-decoration: underline; }
+        .messageBox { margin-top: 15px; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container" id="loginBox">
+        <h2>Welcome Back</h2>
+        <input type="text" id="loginUsername" placeholder="Username">
+        <input type="password" id="loginPassword" placeholder="Password">
+        <button class="btn" onclick="attemptLogin()">Secure Login</button>
+        <div class="toggle-text" onclick="toggleAuth()">Don't have an account? Sign up</div>
+        <div id="loginMessage" class="messageBox"></div>
+    </div>
+
+    <div class="auth-container" id="signupBox" style="display: none;">
+        <h2>Create Account</h2>
+        <input type="text" id="signupUsername" placeholder="Choose a Username">
+        <input type="password" id="signupPassword" placeholder="Create a Password">
+        <button class="btn" onclick="attemptSignup()" style="background: #28a745;">Create Account</button>
+        <div class="toggle-text" onclick="toggleAuth()">Already have an account? Log in</div>
+        <div id="signupMessage" class="messageBox"></div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:5000";
+
+        // Security check: If already logged in, skip to home
+        if(localStorage.getItem("isLoggedIn") === "true") {
+            window.location.href = "home.html";
+        }
+
+        function toggleAuth() {
+            const login = document.getElementById('loginBox');
+            const signup = document.getElementById('signupBox');
+            if (login.style.display === 'none') {
+                login.style.display = 'block'; signup.style.display = 'none';
+            } else {
+                login.style.display = 'none'; signup.style.display = 'block';
+            }
+        }
+
+        function attemptSignup() {
+            // .trim() removes accidental spaces
+            const u = document.getElementById('signupUsername').value.trim();
+            const p = document.getElementById('signupPassword').value.trim();
+            const msg = document.getElementById('signupMessage');
+
+            // STRICT MANDATORY CHECK
+            if (!u || !p) {
+                msg.innerText = "⚠️ Username and Password are required!";
+                msg.style.color = "red";
+                return;
+            }
+
+            msg.innerText = "Creating account...";
+            msg.style.color = "blue";
+
+            fetch(`${API_URL}/api/signup`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({username: u, password: p})
+            })
+            .then(res => res.json())
+            .then(data => {
+                msg.innerText = data.message;
+                msg.style.color = data.status === "success" ? "green" : "red";
+                if(data.status === "success") { 
+                    setTimeout(toggleAuth, 1500); // Switch to login screen after success
+                }
+            })
+            .catch(err => {
+                msg.innerText = "Server error. Is Flask running?";
+                msg.style.color = "red";
+            });
+        }
+
+        function attemptLogin() {
+            const u = document.getElementById('loginUsername').value.trim();
+            const p = document.getElementById('loginPassword').value.trim();
+            const msg = document.getElementById('loginMessage');
+
+            // STRICT MANDATORY CHECK
+            if (!u || !p) {
+                msg.innerText = "⚠️ Please enter both username and password!";
+                msg.style.color = "red";
+                return;
+            }
+
+            msg.innerText = "Checking credentials...";
+            msg.style.color = "blue";
+
+            fetch(`${API_URL}/api/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({username: u, password: p})
+            })
+            .then(res => res.json())
+            .then(data => {
+                msg.innerText = data.message;
+                msg.style.color = data.status === "success" ? "green" : "red";
+                
+                if(data.status === "success") {
+                    // Save session state in browser
+                    localStorage.setItem("isLoggedIn", "true");
+                    localStorage.setItem("username", u);
+                    setTimeout(() => window.location.href = "home.html", 1000);
+                }
+            })
+            .catch(err => {
+                msg.innerText = "Server error. Is Flask running?";
+                msg.style.color = "red";
+            });
+        }
+    </script>
+</body>
+</html>

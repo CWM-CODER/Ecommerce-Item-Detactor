@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Agent Search</title>
+    <link rel="stylesheet" href="style.css">
+    <script>
+    // SECURITY CHECK: Kick user back to login if they aren't authenticated
+    if(localStorage.getItem("isLoggedIn") !== "true") {
+        window.location.href = "login.html";
+    }
+    </script>
+</head>
+<body>
+    <nav>
+        <div class="logo">AI Agent Shop</div>
+        <div class="nav-links">
+            <a href="home.html">Home</a>
+            <a href="#" onclick="logout()">Logout</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <h1>Autonomous Product Finder</h1>
+        <p>Upload an image. Our AI Agent will use YOLOv8 to detect the item and FashionCLIP to find the match.</p>
+
+        <div class="split-layout">
+            <div class="card">
+                <h3>Your Input</h3>
+                <input type="file" id="imageInput" accept="image/*" onchange="previewImage()">
+                <img id="imagePreview" class="hidden" style="max-width: 150px; margin-top: 10px;">
+                <button type="button" class="btn" onclick="event.preventDefault(); runAgent()" style="margin-top: 10px;">Start Visual Agent</button>
+            </div>
+
+            <div class="card">
+                <h3>Agent Navigation Log</h3>
+                <div id="agentLog" style="background:#222; color:#0f0; padding:15px; font-family:monospace; height:200px; overflow-y:auto; border-radius:5px;">
+                    Waiting for input...
+                </div>
+            </div>
+        </div>
+
+        <div id="resultSection" class="hidden card result-box" style="margin-top: 20px;">
+            <h2>Agent Found This Match:</h2>
+            <img id="resultImg" style="max-width: 150px; object-fit: contain; border-radius: 8px;">
+            <p>Product ID: <span id="resultId" style="font-weight: bold; font-size: 1.2em; color: #007bff;"></span></p>
+        </div>
+
+        <div class="card" style="margin-top: 30px; text-align: center; background: #e9ecef;">
+            <h3>Buy an Item by ID</h3>
+            <p>Copy the Product ID from the AI above and paste it here to purchase.</p>
+            <input type="text" id="productIdInput" placeholder="Enter Product ID" style="padding: 10px; width: 250px;">
+            <button class="btn" onclick="searchProduct()" style="padding: 10px 20px; background: #28a745;">Find Item</button>
+
+            <div id="productResultCard" style="display: none; margin-top: 20px; padding: 20px; border: 1px solid #ccc; background: white; display: inline-block; text-align: left; border-radius: 8px;">
+                <img id="buyImage" src="" style="max-width: 200px; border-radius: 8px;">
+                <h4 id="buyName" style="margin: 10px 0;"></h4>
+                <p id="buyCategory" style="color: gray; margin: 0;"></p>
+                <p id="buyPrice" style="color: green; font-weight: bold; font-size: 1.2em;"></p>
+                <button onclick="addSearchedToCart()" style="padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; width: 100%; border-radius: 5px;">🛒 Add to Cart</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:5000";
+
+        function logout() {
+            localStorage.removeItem("isLoggedIn");
+            window.location.href = "login.html";
+        }
+
+        function previewImage() {
+            const file = document.getElementById('imageInput').files[0];
+            if(file) document.getElementById('imagePreview').src = URL.createObjectURL(file);
+            document.getElementById('imagePreview').classList.remove('hidden');
+        }
+
+        async function runAgent() {
+            const file = document.getElementById('imageInput').files[0];
+            
+            // REMOVED DESCRIPTION CHECK
+            if(!file) { alert("Please upload an image first."); return; }
+
+            // UI Feedback
+            const logDiv = document.getElementById('agentLog');
+            logDiv.innerHTML = "Agent started... Loading Image to GPU...<br>";
+            
+            const formData = new FormData();
+            formData.append('image', file);
+            // REMOVED: formData.append('description', desc);
+
+            try {
+                const res = await fetch(`${API_URL}/api/search_agent`, { method: 'POST', body: formData });
+                const data = await res.json();
+                
+                if (data.error) {
+                    logDiv.innerHTML += `<br><span style='color:red'>ERROR: ${data.error}</span>`;
+                    return;
+                }
+
+                // Animate the Log (Simulating Tree Traversal)
+                if (data.agent_path) {
+                    for (const step of data.agent_path) {
+                        // Add color coding for effect
+                        let colorStyle = "color:#0f0"; // Green default
+                        if(step.includes("YOLO")) colorStyle = "color:yellow";
+                        if(step.includes("FashionCLIP")) colorStyle = "color:cyan";
+                        
+                        logDiv.innerHTML += `<span style="${colorStyle}">> ${step}</span><br>`;
+                        // Auto-scroll to bottom
+                        logDiv.scrollTop = logDiv.scrollHeight;
+                        await new Promise(r => setTimeout(r, 600)); // Delay for dramatic effect
+                    }
+                }
+
+                if (data.result) {
+                    logDiv.innerHTML += "<br><b>SUCCESS: Match Found.</b>";
+                    document.getElementById('resultSection').classList.remove('hidden');
+                    document.getElementById('resultImg').src = `${API_URL}/images/${data.result.id}.jpg`;
+                    document.getElementById('resultId').innerText = data.result.id;
+                    // Auto-fill the buy box for convenience
+                    document.getElementById('productIdInput').value = data.result.id;
+                } else {
+                    logDiv.innerHTML += "<br><b>FAILURE: Agent could not find a match.</b>";
+                }
+
+            } catch (err) {
+                console.error(err);
+                logDiv.innerHTML += "<br><span style='color:red'>SYSTEM ERROR: Server unreachable.</span>";
+            }
+        }
+
+        // --- EXISTING "BUY BY ID" FUNCTIONS (KEPT INTACT) ---
+        function searchProduct() {
+            const pid = document.getElementById('productIdInput').value;
+            if (!pid) return alert("Please enter an ID!");
+
+            document.getElementById('productResultCard').style.display = 'none';
+
+            fetch(`${API_URL}/api/product/${pid}`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status === "error") {
+                        alert("Product not found! Check the ID.");
+                    } else {
+                        document.getElementById('productResultCard').style.display = 'inline-block';
+                        // Note: backend serves images at /images/ID.jpg
+                        document.getElementById('buyImage').src = `${API_URL}/images/${data.id}.jpg`;
+                        document.getElementById('buyName').innerText = data.name;
+                        document.getElementById('buyCategory').innerText = "Category: " + data.category;
+                        document.getElementById('buyPrice').innerText = data.price;
+                    }
+                })
+                .catch(error => console.error('Error:', error));
+        }
+
+        function addSearchedToCart() {
+            const name = document.getElementById('buyName').innerText;
+            alert(name + " has been added to your cart!");
+        }
+    </script>
+</body>
+</html>
